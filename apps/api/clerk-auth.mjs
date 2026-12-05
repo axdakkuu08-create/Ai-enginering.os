@@ -230,3 +230,8 @@ export function bearerFromRequest(request) {
   }
   return value.slice(7);
 }
+
+export function isNativeBearerRequest(request) {
+  return request?.headers?.origin === undefined &&
+    request?.headers?.["x-aios-client"] === "android-native";
+}
