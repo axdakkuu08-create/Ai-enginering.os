@@ -1,6 +1,7 @@
 package com.retro.aios.ui.workspace
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +41,7 @@ fun WorkspaceScreen(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
         ) {
             item {
                 Row(
@@ -71,18 +73,21 @@ fun WorkspaceScreen(
                         Text("Workspace connected", style = MaterialTheme.typography.titleLarge)
                         Text("Your identity was verified by the AIOS API.")
                         Text(
-                            "Subject: ${identity.subject}",
+                            "Identity confirmed by AIOS",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text(
-                            if (identity.permissions.isEmpty()) {
-                                "No AIOS permissions are currently assigned to this account."
-                            } else {
-                                "${identity.permissions.size} permission(s) returned by the server."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        if (identity.permissions.isEmpty()) {
+                            Text(
+                                "No AIOS permissions are currently assigned to this account.",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        } else {
+                            Text("Server-reported capabilities", style = MaterialTheme.typography.labelLarge)
+                            identity.permissions.forEach { permission ->
+                                Text("• $permission", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
             }
@@ -101,9 +106,6 @@ fun WorkspaceScreen(
                         Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-            }
-            item {
-                Spacer(Modifier.padding(bottom = 24.dp))
             }
         }
     }
