@@ -6,7 +6,7 @@ plugins {
 
 val clerkPublishableKey = providers.gradleProperty("CLERK_PUBLISHABLE_KEY")
     .orElse(providers.environmentVariable("CLERK_PUBLISHABLE_KEY"))
-    .orElse("")
+    .orElse("pk_test_ZGl2ZXJzZS1yYW0tODY5OC5jbGVyay5hY2NvdW50cy5kZXYk")
 val aiosApiBaseUrl = providers.gradleProperty("AIOS_API_BASE_URL")
     .orElse(providers.environmentVariable("AIOS_API_BASE_URL"))
     .orElse("https://aios-api-staging.onrender.com")
@@ -29,6 +29,15 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    buildTypes {
+        getByName("release") {
+            val releaseKey = providers.gradleProperty("CLERK_PUBLISHABLE_KEY")
+                .orElse(providers.environmentVariable("CLERK_PUBLISHABLE_KEY"))
+                .orElse("")
+            buildConfigField("String", "CLERK_PUBLISHABLE_KEY", "\"" + releaseKey.get() + "\"")
+        }
     }
 
     compileOptions {
