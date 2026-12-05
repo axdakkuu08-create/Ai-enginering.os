@@ -1,0 +1,26 @@
+# AIOS + RETRO Architecture Documents
+
+This directory contains the accepted dual-client architecture direction and its implementation design baselines.
+
+## Documents
+
+1. [AIOS + RETRO Architecture Specification v1.0](AIOS-RETRO-ARCHITECTURE-v1.0.md) — product boundaries, component responsibilities, trust model, data ownership, implementation phases, and acceptance gates.
+2. [API Contracts v1.0](API-CONTRACTS-v1.0.md) — verified existing staging routes, proposed future resource contracts, status/error behavior, idempotency, and contract tests.
+3. [Android Native Authentication Design v1.0](ANDROID-NATIVE-AUTH-v1.0.md) — native Clerk sign-in, session lifecycle, backend token-validation compatibility, and required Android registration gate.
+
+## Current status
+
+- Architecture direction: accepted — one AIOS platform, RETRO experience, Android + Web clients.
+- Web dashboard: optional to use; remains a supported client.
+- Documentation: prepared on an isolated branch.
+- Implementation: not started by this documentation change.
+- Clerk Android package registration: not performed; package name is unresolved.
+- API native-token compatibility: not implemented or verified.
+- Database migrations, permission grants, deployments, merges, and production changes: not performed.
+
+## Branch and baseline
+
+- Documentation branch: `docs/aios-retro-architecture-v1`
+- Base: `main` at `e030750f66120b15829eb1f39504370efe5cba1c`
+- No changes were made to `main`.
+- The separate authentication-remediation branch was not merged or copied into this documentation branch.
