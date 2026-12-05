@@ -1,6 +1,6 @@
 # Android Native Authentication Design v1.0
 
-**Status:** Design baseline; RETRO-branded native login approved; implementation and Clerk configuration changes pending separate approval  
+**Status:** Native Android source baseline committed; RETRO-branded login approved; Clerk development package registration complete; runtime verification pending  
 **Identity provider:** Existing AI Engineering OS Clerk development instance  
 **Related:** [AIOS + RETRO Architecture v1.0](AIOS-RETRO-ARCHITECTURE-v1.0.md)
 
@@ -18,12 +18,12 @@ Read-only inspection of the connected Clerk workspace confirmed:
 - Existing development instance is present.
 - Clerk Native API is enabled on that development instance.
 - Session audience is configured as `ai-engineering-os-api`.
-- No Android package name is registered on the development instance.
+- Android package `com.retro.aios` is registered on the development instance (namespace `android_app`).
 - No production instance was returned for this application.
 
 No Clerk settings were changed during this inspection.
 
-**Approved Android application package name:** `com.retro.aios`. This identifier is approved for the Android project and development registration. Namespace should match unless Gradle/module constraints require a documented adjustment. Clerk registration has not yet been performed.
+**Approved and registered Android application package name:** `com.retro.aios`. Clerk returned namespace `android_app`; the Android Gradle namespace/applicationId is `com.retro.aios`.
 
 ## 3. Product branding and separation
 
@@ -136,11 +136,11 @@ However, the current verifier requires `azp` to be present and allow-listed. Cle
 - Must pass signature, issuer, audience, subject, session ID, expiry, issued-at, not-before, and session-state checks.
 - Must not include a browser Origin header.
 - If `azp` is present, validate it under the approved native/browser policy; do not silently accept an unrecognized value.
-- If `azp` is absent, permit it only through a deliberately implemented native Bearer-token path after all other token checks pass.
+- If `azp` is absent, permit it only through the explicitly selected native Bearer-token path after all other token checks pass. The current API implementation selects that path only when `Origin` is absent and `X-AIOS-Client: android-native` is present.
 - Do not claim that the package name or device is cryptographically attested merely because the request came from the Android app.
 - Never remove `azp` validation globally or weaken browser-origin validation to make native sign-in work.
 
-This is a design requirement, not an implemented change. The exact token claims emitted by the selected Clerk Android flow must be captured from a real development session without exposing the token, then tested against the verifier before implementation is accepted.
+This policy is implemented on the isolated API branch `fix/aios-native-clerk-bearer-path`; it has not yet been deployed or runtime-tested. The exact token claims emitted by the selected Clerk Android flow must be captured from a real development session without exposing the token, then tested against the verifier before implementation is accepted.
 
 ### Security note
 
@@ -150,7 +150,7 @@ A Clerk session token proves possession of a valid user session. It is not proof
 
 Before a native sign-in test:
 1. Use the approved Android package name `com.retro.aios`.
-2. Register that exact package name with the existing Clerk development instance after the registration action is separately authorized.
+2. Registration with the existing Clerk development instance is complete and read-back verified.
 3. Verify the Native API remains enabled.
 4. Confirm the development publishable key is used only in the development build.
 5. Test native sign-in, token retrieval, API authentication, expiry, and sign-out.
@@ -227,11 +227,10 @@ Do not build a second permission engine in Kotlin. The app may hide or explain u
 ## 13. Approval boundaries
 
 This document does not authorize:
-- Registering an Android package with Clerk.
 - Changing Clerk Native API or session configuration.
 - Changing API verifier behavior.
 - Creating production Clerk configuration.
 - Changing Render environment variables or deploying.
 - Neon migrations or permission grants.
 
-Those actions require separate explicit approval after the relevant package identifier and test plan are reviewed.
+Production Clerk configuration and deployment remain separate gates. The development package registration was explicitly authorized and completed.
