@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
 import postgres from "postgres";
-import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest } from "./clerk-auth.mjs";
+import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest, isNativeBearerRequest } from "./clerk-auth.mjs";
 
 const required = ["CLERK_ISSUER", "CLERK_AUDIENCE", "ALLOWED_ORIGINS", "DATABASE_URL"];
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
@@ -64,7 +64,7 @@ async function authenticate(request) {
 
   // This marker selects the native bearer policy only when no browser Origin exists.
   // It is not app attestation; the verified Clerk bearer token remains the credential.
-  const nativeBearer = origin === undefined && request.headers["x-aios-client"] === "android-native";
+  const nativeBearer = isNativeBearerRequest(request);
 
   let identity;
   try {
