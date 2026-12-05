@@ -14,10 +14,10 @@ This directory contains the accepted dual-client architecture direction and its 
 - Architecture direction: accepted — one AIOS platform, RETRO experience, Android + Web clients.
 - Web dashboard: optional to use; remains a supported client.
 - Documentation: prepared on an isolated branch.
-- Implementation: not started by this documentation change.
-- Android package name `com.retro.aios`: approved; Clerk registration not performed.
-- RETRO-branded native Android login: approved design direction; source implementation not started.
-- API native-token compatibility: not implemented or verified.
+- Native Android source baseline: committed on `feat/android-native-retro-app`; build/device verification pending.
+- Android package `com.retro.aios`: registered with Clerk development instance and read-back verified.
+- RETRO-branded native login and authenticated workspace shell: source committed; runtime authentication not yet verified.
+- API native-token compatibility: implemented on `fix/aios-native-clerk-bearer-path`; tests and staging deployment pending.
 - Database migrations, permission grants, deployments, merges, and production changes: not performed.
 
 ## Branch and baseline
