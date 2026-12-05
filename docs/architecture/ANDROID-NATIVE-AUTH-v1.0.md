@@ -156,7 +156,7 @@ Before a native sign-in test:
 5. Test native sign-in, token retrieval, API authentication, expiry, and sign-out.
 6. Do not create a production Clerk instance or register a production application without separate approval.
 
-Registration is a live Clerk configuration change and is not authorized by this design document.
+Registration is a live Clerk configuration change. The development registration was separately authorized and completed; production registration remains out of scope.
 
 ## 9. Android API client requirements
 
@@ -203,17 +203,17 @@ Do not build a second permission engine in Kotlin. The app may hide or explain u
 
 ## 11. Implementation sequence
 
-1. Create the Android app shell on a dedicated feature branch using package `com.retro.aios`.
-2. Define the RETRO login design tokens and native screen states in the Android app.
-3. Verify the official Clerk Android SDK release and native Compose component APIs.
-4. Register `com.retro.aios` with the existing Clerk development instance after explicit authorization for that live configuration change.
-5. Add Clerk SDK using a pinned version and development-only publishable key.
-6. Implement native sign-in and session observation.
-7. Build a token-claim verification test using a real development session without sharing or logging the token.
-8. Update the backend verifier only after the claim behavior is confirmed and the native policy is reviewed.
-9. Connect the Android API client to staging.
-10. Test identity, permission denial, session expiry, and sign-out.
-11. Begin project/task UI only after the authentication boundary passes.
+1. [Complete] Create the Android app shell on `feat/android-native-retro-app` using package `com.retro.aios`.
+2. [Complete] Add the RETRO-branded native Compose login shell and authenticated workspace shell.
+3. [Complete] Pin Clerk Android UI SDK `1.4.1` and configure the existing development publishable key as a debug default.
+4. [Complete] Register `com.retro.aios` with the existing Clerk development instance; read-back confirms registration.
+5. [Complete] Add the session-aware API client for `GET /v1/me`.
+6. [Complete, runtime verification pending] Implement the native bearer request policy on `fix/aios-native-clerk-bearer-path`.
+7. [Pending] Build the APK and run unit/build checks in an Android SDK environment.
+8. [Pending] Verify actual native Clerk token claims without logging or sharing the token.
+9. [Pending] Deploy the API verifier change to staging only after test review.
+10. [Pending] Test Clerk → API → Neon identity, zero-permission denial, session expiry, account switching, and sign-out.
+11. [Pending] Implement project/task screens only after their API routes exist and the authentication boundary passes.
 
 ## 12. Official references
 
@@ -226,9 +226,8 @@ Do not build a second permission engine in Kotlin. The app may hide or explain u
 
 ## 13. Approval boundaries
 
-This document does not authorize:
-- Changing Clerk Native API or session configuration.
-- Changing API verifier behavior.
+The development Android package registration and isolated-branch implementation were explicitly authorized and completed. This document does not authorize:
+- Changing Clerk Native API or session configuration beyond the completed package registration.
 - Creating production Clerk configuration.
 - Changing Render environment variables or deploying.
 - Neon migrations or permission grants.
