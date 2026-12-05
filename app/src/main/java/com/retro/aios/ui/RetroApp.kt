@@ -30,6 +30,7 @@ import com.retro.aios.data.AiosApiException
 import com.retro.aios.data.MeResponse
 import com.retro.aios.ui.auth.SignInScreen
 import com.retro.aios.ui.workspace.WorkspaceScreen
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -51,15 +52,18 @@ fun RetroApp() {
         apiError = null
         if (initialized && user != null) {
             loading = true
-            runCatching { AiosApiClient().getMe() }
-                .onSuccess { me = it }
-                .onFailure { error ->
-                    apiError = when (error) {
-                        is AiosApiException -> error.message
-                        else -> "Could not connect to AIOS. Check your connection and try again."
-                    }
+            try {
+                me = AiosApiClient().getMe()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                apiError = when (error) {
+                    is AiosApiException -> error.message
+                    else -> "Could not connect to AIOS. Check your connection and try again."
                 }
-            loading = false
+            } finally {
+                loading = false
+            }
         } else {
             loading = false
         }
@@ -75,12 +79,18 @@ fun RetroApp() {
                 scope.launch {
                     loading = true
                     apiError = null
-                    runCatching { AiosApiClient().getMe() }
-                        .onSuccess { me = it }
-                        .onFailure { error ->
-                            apiError = error.message ?: "Could not connect to AIOS."
+                    try {
+                        me = AiosApiClient().getMe()
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        apiError = when (error) {
+                            is AiosApiException -> error.message
+                            else -> "Could not connect to AIOS."
                         }
-                    loading = false
+                    } finally {
+                        loading = false
+                    }
                 }
             },
             onSignOut = {
