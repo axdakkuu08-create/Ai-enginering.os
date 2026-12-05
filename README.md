@@ -21,7 +21,7 @@ CLERK_PUBLISHABLE_KEY=pk_test_your_development_publishable_key
 AIOS_API_BASE_URL=https://aios-api-staging.onrender.com
 ```
 
-Release builds intentionally do not inherit the development key. A release build requires an explicitly supplied publishable key for a separately configured production Clerk instance. Never add Clerk secret keys or Neon credentials to this project.
+Release builds intentionally do not inherit the development key and are guarded: they require an explicitly supplied `pk_live_` key and a non-staging HTTPS AIOS API URL. A production Clerk instance and production API URL have not been configured, so release builds are intentionally blocked for now. Never add Clerk secret keys or Neon credentials to this project.
 
 ## Authentication and API flow
 
