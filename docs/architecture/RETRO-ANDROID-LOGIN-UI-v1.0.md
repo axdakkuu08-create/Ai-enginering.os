@@ -1,6 +1,6 @@
 # RETRO Android Login Interface Specification v1.0
 
-**Status:** Approved visual direction; implementation not yet started  
+**Status:** Approved visual direction; native source baseline committed; runtime verification pending  
 **Application:** RETRO AI Engineering for Android  
 **Package:** `com.retro.aios`  
 **Authentication:** Existing AI Engineering OS Clerk development instance  
@@ -174,8 +174,8 @@ Exact color values should be selected and contrast-tested in the Android theme i
 
 - Package name `com.retro.aios` is approved.
 - Clerk Native API was observed enabled in the existing development instance.
-- Clerk registration of the Android package has not yet been performed.
-- No Android project source has been created by this document.
+- Clerk development registration for `com.retro.aios` is complete and read-back verified.
+- Native Android project source is committed on `feat/android-native-retro-app`.
 - No Clerk settings, API verifier, Render configuration, Neon schema, or production environment has been changed.
 
-The next implementation task is to establish the Android source baseline on a dedicated feature branch, then add the native RETRO login shell. Clerk registration and any backend native-token compatibility change must be separately reviewed before live authentication testing.
+The native project baseline, RETRO-branded Clerk AuthView, session-aware workspace shell, and `/v1/me` API client are committed on `feat/android-native-retro-app`. The backend native Bearer-token policy is implemented separately on `fix/aios-native-clerk-bearer-path`. Build, real-device sign-in, API session, and permission-denial tests remain required before deployment.
