@@ -50,6 +50,27 @@ android {
     }
 }
 
+tasks.configureEach {
+    if (name.contains("Release", ignoreCase = true)) {
+        doFirst {
+            val releaseKey = providers.gradleProperty("CLERK_PUBLISHABLE_KEY")
+                .orElse(providers.environmentVariable("CLERK_PUBLISHABLE_KEY"))
+                .orElse("")
+                .get()
+            val releaseApi = providers.gradleProperty("AIOS_API_BASE_URL")
+                .orElse(providers.environmentVariable("AIOS_API_BASE_URL"))
+                .orElse("")
+                .get()
+            if (!releaseKey.startsWith("pk_live_")) {
+                throw GradleException("Release builds require an explicitly configured production Clerk publishable key.")
+            }
+            if (!releaseApi.startsWith("https://") || releaseApi.contains("staging", ignoreCase = true)) {
+                throw GradleException("Release builds require an explicit non-staging HTTPS AIOS API URL.")
+            }
+        }
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.06.01"))
     implementation("androidx.activity:activity-compose:1.13.0")
