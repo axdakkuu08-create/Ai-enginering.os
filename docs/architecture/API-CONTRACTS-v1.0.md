@@ -21,7 +21,7 @@
 **Base path:** `/v1`  
 **Transport:** HTTPS only outside local development.  
 **Content type:** `application/json` for JSON request bodies.  
-**Authentication:** Bearer session token for all `/v1/*` routes.  
+**Authentication:** Bearer session token for all `/v1/*` routes. Browser requests retain strict Origin + signed `azp` matching. Native Android requests omit Origin and send `X-AIOS-Client: android-native`; the server permits absent `azp` only on that explicit path, while any present `azp` must remain allow-listed.  
 **Cache policy:** Private user-specific responses use `Cache-Control: no-store` unless a reviewed endpoint-specific policy says otherwise.
 
 ### Standard status codes
@@ -222,6 +222,7 @@ Android and Web must:
 - Never expose controls as executable when the backend capability is unavailable.
 - Avoid storing long-lived bearer tokens in ordinary app preferences or browser local storage.
 - Avoid sending secrets, tokens, or raw private repository contents to analytics.
+- The `X-AIOS-Client` header is a client-path selector, not app attestation or proof of device integrity.
 
 ## 9. Contract test matrix
 
