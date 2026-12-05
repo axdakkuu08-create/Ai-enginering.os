@@ -1,6 +1,6 @@
 # Android Native Authentication Design v1.0
 
-**Status:** Design baseline; implementation and Clerk configuration changes pending separate approval  
+**Status:** Design baseline; RETRO-branded native login approved; implementation and Clerk configuration changes pending separate approval  
 **Identity provider:** Existing AI Engineering OS Clerk development instance  
 **Related:** [AIOS + RETRO Architecture v1.0](AIOS-RETRO-ARCHITECTURE-v1.0.md)
 
@@ -23,9 +23,22 @@ Read-only inspection of the connected Clerk workspace confirmed:
 
 No Clerk settings were changed during this inspection.
 
-**Unresolved input:** the Android application package name and namespace. Do not invent or register either until the project owner approves the identifier.
+**Approved Android application package name:** `com.retro.aios`. This identifier is approved for the Android project and development registration. Namespace should match unless Gradle/module constraints require a documented adjustment. Clerk registration has not yet been performed.
 
-## 3. Selected authentication experience
+## 3. Product branding and separation
+
+**Approved direction:** The Android sign-in experience uses RETRO branding and is visually separate from the AIOS main Web application.
+
+- Android opens directly into a native RETRO-branded sign-in experience.
+- The Android login is not a WebView, iframe, embedded AIOS website, or redirect to the AIOS main dashboard.
+- After successful Clerk authentication, Android transitions to the native RETRO workspace.
+- The AIOS main Web application remains a separate Web client with its own Web login and Web workspace.
+- Both experiences share the same Clerk identity, AIOS API, authorization policy, and Neon-backed application data.
+- Do not duplicate user accounts or create a second identity provider.
+
+The login UI must not visually imply that RETRO branding creates a separate identity or permission system. Authentication and authorization remain shared.
+
+## 4. Selected authentication experience
 
 **Preferred:** Clerk Android SDK with native UI components for Jetpack Compose.
 
@@ -39,7 +52,7 @@ Do not select Clerk hosted authentication as the default experience for this pro
 
 A custom Compose sign-in flow is a later option only if the native prebuilt views cannot meet the design requirements. Do not reimplement authentication protocol behavior manually.
 
-## 4. SDK integration boundary
+## 5. SDK integration boundary
 
 Use the official Clerk Android SDK:
 - `com.clerk:clerk-android-ui` when using Clerk's prebuilt native UI components.
@@ -57,7 +70,7 @@ Official setup requirements documented by Clerk include:
 
 The publishable key is not a secret, but it must be the correct development or production key for the build variant. Never place a Clerk secret key in the Android app.
 
-## 5. Sign-in and session lifecycle
+## 6. Sign-in and session lifecycle
 
 ### Initialization
 
@@ -99,7 +112,7 @@ For an authenticated API request:
 - Return to the native sign-in screen.
 - Do not leave a previous user's project data visible after account switching.
 
-## 6. Backend token verification: required compatibility work
+## 7. Backend token verification: required compatibility work
 
 The current staging verifier performs strong checks:
 - RS256 signature and Clerk JWKS key.
@@ -133,11 +146,11 @@ This is a design requirement, not an implemented change. The exact token claims 
 
 A Clerk session token proves possession of a valid user session. It is not proof of Android device integrity or app binary authenticity. Any future device-attestation requirement must be separately designed and reviewed; it must not be simulated by trusting a client-supplied header.
 
-## 7. Android registration gate
+## 8. Android registration gate
 
 Before a native sign-in test:
-1. Select and approve the final Android package name.
-2. Register that exact package name with the existing Clerk development instance.
+1. Use the approved Android package name `com.retro.aios`.
+2. Register that exact package name with the existing Clerk development instance after the registration action is separately authorized.
 3. Verify the Native API remains enabled.
 4. Confirm the development publishable key is used only in the development build.
 5. Test native sign-in, token retrieval, API authentication, expiry, and sign-out.
@@ -145,7 +158,7 @@ Before a native sign-in test:
 
 Registration is a live Clerk configuration change and is not authorized by this design document.
 
-## 8. Android API client requirements
+## 9. Android API client requirements
 
 Create one shared authenticated API client module in the Android app.
 
@@ -164,7 +177,7 @@ Responsibilities:
 
 Do not build a second permission engine in Kotlin. The app may hide or explain unavailable features, but the API must re-check every permission.
 
-## 9. Required tests
+## 10. Required tests
 
 | Test | Expected outcome |
 |---|---|
@@ -188,20 +201,21 @@ Do not build a second permission engine in Kotlin. The app may hide or explain u
 | Account switch | Previous account data is not shown |
 | Network unavailable | Clear offline state; no false success |
 
-## 10. Implementation sequence
+## 11. Implementation sequence
 
-1. Confirm the Android package name and namespace.
-2. Verify the official Clerk Android SDK release and native Compose component APIs.
-3. Create the Android app shell on a dedicated feature branch.
-4. Add Clerk SDK using a pinned version and development-only publishable key.
-5. Implement native sign-in and session observation.
-6. Build a token-claim verification test using a real development session without sharing or logging the token.
-7. Update the backend verifier only after the claim behavior is confirmed and the native policy is reviewed.
-8. Connect the Android API client to staging.
-9. Test identity, permission denial, session expiry, and sign-out.
-10. Begin project/task UI only after the authentication boundary passes.
+1. Create the Android app shell on a dedicated feature branch using package `com.retro.aios`.
+2. Define the RETRO login design tokens and native screen states in the Android app.
+3. Verify the official Clerk Android SDK release and native Compose component APIs.
+4. Register `com.retro.aios` with the existing Clerk development instance after explicit authorization for that live configuration change.
+5. Add Clerk SDK using a pinned version and development-only publishable key.
+6. Implement native sign-in and session observation.
+7. Build a token-claim verification test using a real development session without sharing or logging the token.
+8. Update the backend verifier only after the claim behavior is confirmed and the native policy is reviewed.
+9. Connect the Android API client to staging.
+10. Test identity, permission denial, session expiry, and sign-out.
+11. Begin project/task UI only after the authentication boundary passes.
 
-## 11. Official references
+## 12. Official references
 
 - [Clerk Android quickstart](https://clerk.com/docs/android/getting-started/quickstart)
 - [Clerk Android installation](https://clerk.com/docs/android/reference/native-mobile/installation)
@@ -210,7 +224,7 @@ Do not build a second permission engine in Kotlin. The app may hide or explain u
 - [Clerk session token claims](https://clerk.com/docs/guides/sessions/session-tokens)
 - [Clerk manual JWT verification](https://clerk.com/docs/guides/sessions/manual-jwt-verification)
 
-## 12. Approval boundaries
+## 13. Approval boundaries
 
 This document does not authorize:
 - Registering an Android package with Clerk.
