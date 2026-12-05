@@ -12,16 +12,16 @@ Native Android client for AIOS, built with Kotlin and Jetpack Compose.
 
 Open this repository in Android Studio and open the project root. Use JDK 17 or newer and Android SDK platform 37.
 
-Set the development Clerk publishable key as a Gradle project property or environment variable. Do not commit local values.
+The existing Clerk development publishable key is configured as the debug default. It is a public client key, not a secret. You may override it with a Gradle property or environment variable if it rotates.
 
-Example local `~/.gradle/gradle.properties` entry:
+Example local `~/.gradle/gradle.properties` override:
 
 ```properties
 CLERK_PUBLISHABLE_KEY=pk_test_your_development_publishable_key
 AIOS_API_BASE_URL=https://aios-api-staging.onrender.com
 ```
 
-The publishable key is intentionally supplied at build time. Clerk secret keys and Neon credentials must never be added to this project.
+Release builds intentionally do not inherit the development key. A release build requires an explicitly supplied publishable key for a separately configured production Clerk instance. Never add Clerk secret keys or Neon credentials to this project.
 
 ## Authentication and API flow
 
