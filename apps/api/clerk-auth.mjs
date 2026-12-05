@@ -138,7 +138,7 @@ export class ClerkTokenVerifier {
     return this.loadKeys(true);
   }
 
-  async verifyToken(token) {
+  async verifyToken(token, { allowMissingAzp = false } = {}) {
     if (typeof token !== "string" || Buffer.byteLength(token, "utf8") > MAX_TOKEN_BYTES) {
       throw new Error("Invalid bearer token");
     }
@@ -207,14 +207,18 @@ export class ClerkTokenVerifier {
     if (claims.sts !== undefined && claims.sts !== "active") {
       throw new Error("Clerk session is not active");
     }
-    if (typeof claims.azp !== "string" || !this.authorizedParties.has(claims.azp)) {
+    const hasAuthorizedParty = typeof claims.azp === "string" && claims.azp.length > 0;
+    if (hasAuthorizedParty && !this.authorizedParties.has(claims.azp)) {
+      throw new Error("Unauthorized Clerk party");
+    }
+    if (!hasAuthorizedParty && !(allowMissingAzp && claims.azp === undefined)) {
       throw new Error("Unauthorized Clerk party");
     }
 
     return Object.freeze({
       subjectId: claims.sub,
       sessionId: claims.sid,
-      authorizedParty: claims.azp,
+      authorizedParty: hasAuthorizedParty ? claims.azp : null,
     });
   }
 }
