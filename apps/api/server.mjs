@@ -62,17 +62,23 @@ async function authenticate(request) {
     throw Object.assign(new Error("Origin is not allowed"), { status: 403 });
   }
 
+  // This marker selects the native bearer policy only when no browser Origin exists.
+  // It is not app attestation; the verified Clerk bearer token remains the credential.
+  const nativeBearer = origin === undefined && request.headers["x-aios-client"] === "android-native";
+
   let identity;
   try {
-    identity = await verifier.verifyToken(bearerFromRequest(request));
+    identity = await verifier.verifyToken(bearerFromRequest(request), {
+      allowMissingAzp: nativeBearer,
+    });
   } catch (error) {
     if (error instanceof ClerkKeyDiscoveryError) {
       throw Object.assign(new Error("Authentication service temporarily unavailable"), { status: 503 });
     }
     throw Object.assign(new Error("Invalid bearer token"), { status: 401 });
   }
-  // Browser Origin, when present, must match the signed Clerk authorized party.
-  // Native/server clients may omit Origin; their signed azp must still be allow-listed.
+  // Browser requests must carry an allow-listed Origin that matches signed azp.
+  // Only the explicitly marked native bearer path may omit azp, and only without Origin.
   if (origin && origin !== identity.authorizedParty) {
     throw Object.assign(new Error("Request origin does not match the authenticated Clerk party"), { status: 403 });
   }
