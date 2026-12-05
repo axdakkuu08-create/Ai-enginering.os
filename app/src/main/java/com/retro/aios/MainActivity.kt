@@ -26,6 +26,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleClerkCallback(intent: Intent?) {
-        intent?.data?.let(Clerk.auth::handle)
+        intent?.data?.let { uri -> Clerk.auth.handle(uri) }
     }
 }
