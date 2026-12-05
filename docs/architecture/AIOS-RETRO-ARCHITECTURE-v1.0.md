@@ -234,7 +234,7 @@ A new request starts pending. Pending and denied states block execution. Agent a
 **Exit:** responsive web flows use staging APIs and cannot bypass backend permissions.
 
 ### Phase 3 — Android client
-- Confirm package name and register it with Clerk only after explicit approval.
+- Use the approved Android package name `com.retro.aios`; register it with Clerk only after explicit authorization for that live configuration change.
 - Pin a verified Clerk Android SDK version.
 - Implement native sign-in and session lifecycle.
 - Implement shared API client, secure error handling, and read-only cache.
@@ -306,7 +306,7 @@ Known from read-only inspection:
 - Current API code and its authentication remediation exist on a separate unmerged branch; this documentation branch intentionally starts from `main` and does not import that branch's code.
 
 Unresolved:
-- Android package name and application namespace.
+- Android package name `com.retro.aios` is approved; final Gradle namespace alignment is to be confirmed during Android source setup.
 - Exact stable Clerk Android SDK version at implementation time.
 - Native token `azp` behavior for the selected native flow, verified using a real development session.
 - Whether the current API branch is the approved implementation baseline.
