@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest } from "./clerk-auth.mjs";
+import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest, isNativeBearerRequest } from "./clerk-auth.mjs";
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "clerk-test-key", alg: "RS256", use: "sig", key_ops: ["verify"] };
@@ -196,4 +196,11 @@ test("native bearer policy rejects null or empty azp rather than treating it as 
 test("native bearer policy accepts an approved present azp", async () => {
   const identity = await verifier().verifyToken(token(), { allowMissingAzp: true });
   assert.equal(identity.authorizedParty, party);
+});
+
+test("selects native bearer policy only for marker requests without a browser Origin", () => {
+  assert.equal(isNativeBearerRequest({ headers: { "x-aios-client": "android-native" } }), true);
+  assert.equal(isNativeBearerRequest({ headers: { origin: party, "x-aios-client": "android-native" } }), false);
+  assert.equal(isNativeBearerRequest({ headers: { "x-aios-client": "web" } }), false);
+  assert.equal(isNativeBearerRequest({ headers: {} }), false);
 });
