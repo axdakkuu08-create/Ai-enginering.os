@@ -44,3 +44,13 @@ The current deployment is staging only. The Clerk development issuer is `https:/
 The migration at `packages/core/sql/001-os103-security-stores.sql` creates the approval and audit tables in the dedicated `app` schema. It expects the pre-provisioned `ai_engineering_os_app` role to be a NOLOGIN group role. That role receives only the table privileges needed for approval compare-and-set operations and audit-head advancement/event append; it cannot update, delete, or truncate audit-event rows and has no schema DDL privilege.
 
 The approval and audit tables plus the server-managed permissions table were created on an isolated Neon test branch cloned from the dedicated AI Engineering OS database. A permission audit found pre-existing direct grants that were broader than this migration's intended policy; those grants were revoked and the exact table-level permissions were re-applied on the test branch. Effective privilege checks now confirm: approval gates allow SELECT/INSERT/UPDATE but deny DELETE/TRUNCATE; audit heads allow SELECT/UPDATE but deny INSERT/DELETE/TRUNCATE; audit events allow SELECT/INSERT but deny UPDATE/DELETE/TRUNCATE. The migration file now explicitly resets prior direct grants before applying the intended grants. Migration 002 adds the server-managed Clerk-subject permission table. A dedicated runtime login role was created on this isolated test branch and made a member of the restricted NOLOGIN application role; effective checks confirm it can read permissions, read/update approval gates, read/append audit events, and read/update audit heads while being denied audit-event UPDATE and DELETE. Its connection string is stored as a Render staging secret environment variable, not in source control or chat. This remains isolated staging evidence only; the default Neon branch was not migrated.
+
+
+## Scoped resource policy decisions for RETRO
+
+A new staging-only API feature branch adds a fail-closed `POST /v1/policy/evaluate`
+contract backed by exact subject/project/resource/action grants. It uses the
+verified Clerk subject, checks requested scopes against an active grant, and
+writes a decision event to the append-only audit stream. The accompanying
+database migration is prepared but not applied. The default Neon branch and
+running Render service remain unchanged.
