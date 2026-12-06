@@ -13,6 +13,7 @@ const request = validatePolicyEvaluationInput({
 
 const grant = {
   grant_id: 'grant-1',
+  policy_version: 'v1',
   version: 3,
   status: 'ACTIVE',
   scopes: ['contents:read', 'metadata:read'],
@@ -66,7 +67,8 @@ test('allows only an active grant with every requested scope', () => {
     now: Date.parse('2026-12-06T12:00:00.000Z')
   })
   assert.equal(decision.decision, 'allow')
-  assert.equal(decision.policyRef, 'aios-resource-grant:grant-1:v3')
+  assert.equal(decision.requestId, request.requestId)
+  assert.equal(decision.policyRef, 'aios-resource-grant:v1:v3:grant-1')
   assert.equal(decision.resourceId, 'repo-1')
 })
 
