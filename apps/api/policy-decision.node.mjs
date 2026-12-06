@@ -35,6 +35,18 @@ test('rejects action/resource-type mismatches', () => {
   }))
 })
 
+test('rejects caller-supplied actor or unsupported fields', () => {
+  assert.throws(() => validatePolicyEvaluationInput({
+    requestId: 'req-4',
+    subjectId: 'spoofed-user',
+    projectId: 'project-1',
+    resourceType: 'repository',
+    resourceId: 'repo-1',
+    action: 'repository.read',
+    requestedScopes: ['contents:read']
+  }))
+})
+
 test('rejects duplicate or empty scopes', () => {
   assert.throws(() => validatePolicyEvaluationInput({
     requestId: 'req-3',
