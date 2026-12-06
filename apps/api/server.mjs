@@ -127,7 +127,7 @@ const server = createServer(async (request, response) => {
         }
         const decision = await sql.begin(async (tx) => {
           const grants = await tx.unsafe(
-            "SELECT grant_id::text AS grant_id, scopes, status, version, expires_at FROM app.aios_resource_grants WHERE subject_id = $1 AND project_id = $2 AND resource_type = $3 AND resource_id = $4 AND action = $5 AND status = 'ACTIVE' AND scopes @> $6::text[] AND (expires_at IS NULL OR expires_at > now()) ORDER BY granted_at DESC LIMIT 1",
+            "SELECT grant_id::text AS grant_id, scopes, status, policy_version, version, expires_at FROM app.aios_resource_grants WHERE subject_id = $1 AND project_id = $2 AND resource_type = $3 AND resource_id = $4 AND action = $5 AND status = 'ACTIVE' AND scopes @> $6::text[] AND (expires_at IS NULL OR expires_at > now()) ORDER BY granted_at DESC LIMIT 1",
             [identity.subjectId, policyRequest.projectId, policyRequest.resourceType, policyRequest.resourceId, policyRequest.action, policyRequest.requestedScopes]
           );
           const result = evaluateResourceGrant({
