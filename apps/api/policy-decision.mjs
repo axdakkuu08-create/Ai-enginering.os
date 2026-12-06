@@ -101,6 +101,7 @@ export function evaluateResourceGrant({ request, subjectId, grant, now = Date.no
   if (!active || !scopeMatch) {
     return Object.freeze({
       decision: 'deny',
+      requestId: request.requestId,
       subjectId,
       projectId: request.projectId,
       action: request.action,
@@ -120,6 +121,7 @@ export function evaluateResourceGrant({ request, subjectId, grant, now = Date.no
   )
   return Object.freeze({
     decision: 'allow',
+    requestId: request.requestId,
     subjectId,
     projectId: request.projectId,
     action: request.action,
