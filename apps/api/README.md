@@ -53,3 +53,20 @@ npm run test:api
 These tests exercise token verification and request-header parsing. They do not
 replace a live Clerk-to-Render integration test or independent Neon permission
 and database-policy verification.
+
+
+## RETRO policy decision endpoint (prepared, not deployed)
+
+`POST /v1/policy/evaluate` authenticates the Clerk bearer token first and derives
+`subjectId` only from the verified token. The request cannot choose an actor or
+supply a role. The API evaluates an exact project/resource/action tuple against
+`app.aios_resource_grants`, requires every requested scope to be covered, and
+returns a short-lived allow/deny decision. Missing, revoked, expired or
+insufficient grants fail closed. Each result is appended to the hash-chained
+`policy-decisions` audit stream in the same transaction.
+
+The route requires migration `packages/core/sql/003-retro-resource-grants.sql`.
+That migration is prepared for the isolated Neon staging test branch only and
+has **not** been applied. The running staging service does not yet expose this
+route. No environment variables, deployed service, or Neon branch were changed
+by this feature branch.
