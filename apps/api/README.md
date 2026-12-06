@@ -70,3 +70,9 @@ That migration is prepared for the isolated Neon staging test branch only and
 has **not** been applied. The running staging service does not yet expose this
 route. No environment variables, deployed service, or Neon branch were changed
 by this feature branch.
+
+Before connecting RETRO's frontend, add its exact HTTPS origin to the Render
+staging API's `ALLOWED_ORIGINS`. The API checks both the HTTP Origin (when
+present) and the signed Clerk `azp` claim. This environment change and any
+subsequent deployment are separate approval-gated operations; neither has
+been performed by this branch.
