@@ -24,6 +24,11 @@ export function validatePolicyEvaluationInput(value) {
     throw new TypeError('Policy request must be an object')
   }
 
+  const allowedKeys = new Set(['requestId', 'projectId', 'resourceType', 'resourceId', 'action', 'requestedScopes'])
+  if (Object.keys(value).some((key) => !allowedKeys.has(key))) {
+    throw new TypeError('Policy request contains unsupported fields')
+  }
+
   const { requestId, projectId, resourceType, resourceId, action, requestedScopes } = value
   if (!nonEmptyString(requestId, REQUEST_ID, 128)) {
     throw new TypeError('Invalid policy request ID')
@@ -74,6 +79,7 @@ export function evaluateResourceGrant({ request, subjectId, grant, now = Date.no
   if (!grant || !Array.isArray(grant.scopes)) {
     return Object.freeze({
       decision: 'deny',
+      requestId: request.requestId,
       subjectId,
       projectId: request.projectId,
       action: request.action,
@@ -120,7 +126,7 @@ export function evaluateResourceGrant({ request, subjectId, grant, now = Date.no
     resourceType: request.resourceType,
     resourceId: request.resourceId,
     requestedScopes: [...request.requestedScopes],
-    policyRef: `aios-resource-grant:${grant.grant_id}:v${grant.version}`,
+    policyRef: `aios-resource-grant:${grant.policy_version}:v${grant.version}:${grant.grant_id}`,
     reasonCode: 'EXPLICIT_ALLOW',
     evaluatedAt,
     expiresAt: new Date(expiresAt).toISOString()
