@@ -204,3 +204,5 @@ test("selects native bearer policy only for marker requests without a browser Or
   assert.equal(isNativeBearerRequest({ headers: { "x-aios-client": "web" } }), false);
   assert.equal(isNativeBearerRequest({ headers: {} }), false);
 });
+
+// CI verification includes the unauthenticated staging deny check.
