@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS app.aios_resource_grants (
     action IN (
       'project.read',
       'repository.read',
+      'repository.connect',
       'analysis.submit',
       'analysis.read',
       'capability.invoke',
