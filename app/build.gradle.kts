@@ -83,3 +83,5 @@ dependencies {
 }
 
 // CI verification: Android SDK setup retry.
+
+// CI verification: retry with supported Android SDK package selection.
