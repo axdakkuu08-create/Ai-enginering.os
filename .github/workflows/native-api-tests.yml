@@ -23,3 +23,8 @@ jobs:
           node-version: 22
       - name: Run Clerk verifier and native bearer policy tests
         run: node --test apps/api/auth.node.mjs
+      - name: Verify staging rejects unauthenticated API access
+        shell: bash
+        run: |
+          status="$(curl --silent --show-error --output /tmp/aios-response.json --write-out '%{http_code}' https://aios-api-staging.onrender.com/v1/me)"
+          test "$status" = "401"
