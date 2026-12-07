@@ -1,0 +1,25 @@
+name: Native API authentication tests
+
+on:
+  push:
+    branches:
+      - fix/aios-native-clerk-bearer-path
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/native-api-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-auth-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Clerk verifier and native bearer policy tests
+        run: node --test apps/api/auth.node.mjs
