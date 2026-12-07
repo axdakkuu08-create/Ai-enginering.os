@@ -60,7 +60,7 @@ and database-policy verification.
 `POST /v1/policy/evaluate` authenticates the Clerk bearer token first and derives
 `subjectId` only from the verified token. The request cannot choose an actor or
 supply a role. The API evaluates an exact project/resource/action tuple against
-`app.aios_resource_grants`, requires every requested scope to be covered, and
+`app.aios_resource_grants`, including `repository.connect` for registering a RETRO connection, requires every requested scope to be covered, and
 returns a short-lived allow/deny decision. Missing, revoked, expired or
 insufficient grants fail closed. Each result is appended to the hash-chained
 `policy-decisions` audit stream in the same transaction.
