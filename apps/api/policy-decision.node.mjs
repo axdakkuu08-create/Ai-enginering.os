@@ -25,6 +25,19 @@ test('validates a scoped repository read request', () => {
   assert.equal(request.action, 'repository.read')
 })
 
+test('validates a repository connection request', () => {
+  const connectionRequest = validatePolicyEvaluationInput({
+    requestId: 'retro-connect-1',
+    projectId: 'project-1',
+    resourceType: 'repository',
+    resourceId: 'repo-1',
+    action: 'repository.connect',
+    requestedScopes: ['contents:read', 'metadata:read', 'connection:create']
+  })
+  assert.equal(connectionRequest.action, 'repository.connect')
+  assert.equal(connectionRequest.resourceType, 'repository')
+})
+
 test('rejects action/resource-type mismatches', () => {
   assert.throws(() => validatePolicyEvaluationInput({
     requestId: 'req-2',
