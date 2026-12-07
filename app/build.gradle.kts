@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -45,9 +44,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // AGP 9+ provides built-in Kotlin; JVM target follows Java compatibility.
+
 }
 
 tasks.configureEach {
@@ -81,7 +79,3 @@ dependencies {
     implementation("com.clerk:clerk-android-ui:1.4.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
-
-// CI verification: Android SDK setup retry.
-
-// CI verification: retry with supported Android SDK package selection.
