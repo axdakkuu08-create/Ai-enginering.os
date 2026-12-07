@@ -1,6 +1,7 @@
 const ACTION_RESOURCE_TYPES = Object.freeze({
   'project.read': 'project',
   'repository.read': 'repository',
+  'repository.connect': 'repository',
   'analysis.submit': 'project',
   'analysis.read': 'analysis_job',
   'capability.invoke': 'capability',
