@@ -81,3 +81,5 @@ dependencies {
     implementation("com.clerk:clerk-android-ui:1.4.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+// CI verification: Android SDK setup retry.
