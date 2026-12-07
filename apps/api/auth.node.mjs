@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest } from "./clerk-auth.mjs";
+import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest, isNativeBearerRequest } from "./clerk-auth.mjs";
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "clerk-test-key", alg: "RS256", use: "sig", key_ops: ["verify"] };
@@ -170,3 +170,39 @@ test("rejects malformed bearer header values", () => {
   }
 });
 
+
+test("accepts a missing azp only for the explicitly selected native bearer policy", async () => {
+  const nativeIdentity = await verifier().verifyToken(token({ azp: undefined }), { allowMissingAzp: true });
+  assert.deepEqual(nativeIdentity, {
+    subjectId: "user_test123",
+    sessionId: "sess_test123",
+    authorizedParty: null,
+  });
+  await assert.rejects(() => verifier().verifyToken(token({ azp: undefined })), /Unauthorized Clerk party/);
+});
+
+test("native bearer policy still rejects an invalid present azp", async () => {
+  await assert.rejects(
+    () => verifier().verifyToken(token({ azp: "https://attacker.example" }), { allowMissingAzp: true }),
+    /Unauthorized Clerk party/,
+  );
+});
+
+test("native bearer policy rejects null or empty azp rather than treating it as absent", async () => {
+  await assert.rejects(() => verifier().verifyToken(token({ azp: null }), { allowMissingAzp: true }), /Unauthorized Clerk party/);
+  await assert.rejects(() => verifier().verifyToken(token({ azp: "" }), { allowMissingAzp: true }), /Unauthorized Clerk party/);
+});
+
+test("native bearer policy accepts an approved present azp", async () => {
+  const identity = await verifier().verifyToken(token(), { allowMissingAzp: true });
+  assert.equal(identity.authorizedParty, party);
+});
+
+test("selects native bearer policy only for marker requests without a browser Origin", () => {
+  assert.equal(isNativeBearerRequest({ headers: { "x-aios-client": "android-native" } }), true);
+  assert.equal(isNativeBearerRequest({ headers: { origin: party, "x-aios-client": "android-native" } }), false);
+  assert.equal(isNativeBearerRequest({ headers: { "x-aios-client": "web" } }), false);
+  assert.equal(isNativeBearerRequest({ headers: {} }), false);
+});
+
+// CI verification includes the unauthenticated staging deny check.
