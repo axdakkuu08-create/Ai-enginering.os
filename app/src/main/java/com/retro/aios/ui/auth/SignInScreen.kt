@@ -1,21 +1,11 @@
 package com.retro.aios.ui.auth
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import com.clerk.api.ui.ClerkColors
 import com.clerk.api.ui.ClerkTheme
@@ -38,51 +28,13 @@ fun SignInScreen() {
         ),
     )
 
-    Column(
+    // Clerk owns the authentication view's internal scrolling and measurement.
+    // Do not place AuthView inside a second vertically-scrolling Compose parent.
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top,
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Spacer(Modifier.height(48.dp))
-        Text(
-            text = "RETRO",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 4.sp,
-        )
-        Text(
-            text = "AI ENGINEERING",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = 2.sp,
-        )
-        Spacer(Modifier.height(28.dp))
-        Text(
-            text = "Sign in to your workspace",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-            text = "Use your RETRO account to continue.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(24.dp))
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            AuthView(clerkTheme = clerkTheme)
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(
-            text = "Your identity and access are protected by AIOS.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(28.dp))
+        AuthView(clerkTheme = clerkTheme)
     }
 }
