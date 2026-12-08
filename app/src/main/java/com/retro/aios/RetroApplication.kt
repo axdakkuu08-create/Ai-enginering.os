@@ -31,10 +31,23 @@ class RetroApplication : Application() {
             design = ClerkDesign(borderRadius = 16.dp),
         )
 
-        Clerk.initialize(
-            context = this,
-            publishableKey = publishableKey,
-            theme = retroClerkTheme,
-        )
+        try {
+            Clerk.initialize(
+                context = this,
+                publishableKey = publishableKey,
+                theme = retroClerkTheme,
+            )
+            initializationError = null
+        } catch (error: Exception) {
+            // Keep startup alive so the UI can report a recoverable setup error.
+            initializationError = error.message?.takeIf { it.isNotBlank() }
+                ?: error::class.java.simpleName
+        }
+    }
+
+    companion object {
+        @Volatile
+        var initializationError: String? = null
+            private set
     }
 }
