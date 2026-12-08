@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clerk.api.Clerk
 import com.retro.aios.BuildConfig
+import com.retro.aios.RetroApplication
 import com.retro.aios.data.AiosApiClient
 import com.retro.aios.data.AiosApiException
 import com.retro.aios.data.MeResponse
@@ -37,6 +38,11 @@ import kotlinx.coroutines.launch
 fun RetroApp() {
     if (BuildConfig.CLERK_PUBLISHABLE_KEY.isBlank()) {
         SetupRequiredScreen()
+        return
+    }
+
+    RetroApplication.initializationError?.let { error ->
+        InitializationErrorScreen()
         return
     }
 
@@ -120,6 +126,23 @@ private fun LoadingScreen(message: String) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Text(message, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun InitializationErrorScreen() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Secure sign-in could not start", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "Clerk initialization failed. Check the app configuration and try again.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
