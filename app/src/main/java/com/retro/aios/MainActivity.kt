@@ -4,9 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.lifecycle.lifecycleScope
 import com.clerk.api.Clerk
 import com.retro.aios.ui.RetroApp
 import com.retro.aios.ui.theme.RetroTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +28,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleClerkCallback(intent: Intent?) {
-        intent?.data?.let { uri -> Clerk.auth.handle(uri) }
+        val uri = intent?.data ?: return
+        lifecycleScope.launch {
+            Clerk.auth.handle(uri)
+        }
     }
 }
