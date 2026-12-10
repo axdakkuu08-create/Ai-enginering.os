@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { ClerkKeyDiscoveryError, ClerkTokenVerifier, bearerFromRequest, isNativeBearerRequest } from "./clerk-auth.mjs";
+import { evaluateResourceGrant, validatePolicyEvaluationInput } from "./policy-decision.mjs";
 
 const required = ["CLERK_ISSUER", "CLERK_AUDIENCE", "ALLOWED_ORIGINS", "DATABASE_URL"];
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`);
@@ -119,6 +120,44 @@ const server = createServer(async (request, response) => {
     if (url.pathname.startsWith("/v1/")) {
       const identity = await authenticate(request);
       if (request.method === "GET" && url.pathname === "/v1/me") return send(response, 200, { subject: identity.subjectId, permissions: identity.permissions }, origin);
+      if (request.method === "POST" && url.pathname === "/v1/policy/evaluate") {
+        if (!/^application\/json(?:\s*;|$)/i.test(String(request.headers["content-type"] || ""))) {
+          return send(response, 415, { error: "Content-Type must be application/json" }, origin);
+        }
+        const body = await readBody(request);
+        let policyRequest;
+        try {
+          policyRequest = validatePolicyEvaluationInput(body);
+        } catch {
+          return send(response, 400, { error: "Invalid policy evaluation request" }, origin);
+        }
+        const decision = await sql.begin(async (tx) => {
+          const grants = await tx.unsafe(
+            "SELECT grant_id::text AS grant_id, scopes, status, policy_version, version, expires_at FROM app.aios_resource_grants WHERE subject_id = $1 AND project_id = $2 AND resource_type = $3 AND resource_id = $4 AND action = $5 AND status = 'ACTIVE' AND scopes @> $6::text[] AND (expires_at IS NULL OR expires_at > now()) ORDER BY granted_at DESC LIMIT 1",
+            [identity.subjectId, policyRequest.projectId, policyRequest.resourceType, policyRequest.resourceId, policyRequest.action, policyRequest.requestedScopes]
+          );
+          const result = evaluateResourceGrant({
+            request: policyRequest,
+            subjectId: identity.subjectId,
+            grant: grants[0] ?? null
+          });
+          await appendAudit(tx, "policy-decisions", {
+            type: "policy.decision",
+            actor: identity.subjectId,
+            requestId: policyRequest.requestId,
+            projectId: policyRequest.projectId,
+            resourceType: policyRequest.resourceType,
+            resourceId: policyRequest.resourceId,
+            action: policyRequest.action,
+            requestedScopes: policyRequest.requestedScopes,
+            decision: result.decision,
+            reasonCode: result.reasonCode,
+            policyRef: result.policyRef
+          });
+          return result;
+        });
+        return send(response, 200, { policyDecision: decision }, origin);
+      }
       const auditMatch = url.pathname.match(/^\/v1\/audit\/([A-Za-z0-9._:-]{1,128})$/);
       if (request.method === "GET" && auditMatch) {
         requirePermission(identity, "audit:read");
