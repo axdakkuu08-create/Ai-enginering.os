@@ -60,3 +60,12 @@ The API preserves the native Android bearer path from the staging base branch:
 `Origin`; it is a client-mode marker, not app attestation. The verified Clerk
 bearer remains the credential. Only that explicitly marked native path may omit
 `azp`; any supplied `azp` must still be allow-listed.
+
+Migration tracking for the RETRO resource-grant migration is transactional. Migration
+003 creates `app.aios_schema_migrations` and records
+`003-retro-resource-grants` in that table in the same transaction as its schema
+changes. A successful ledger row therefore indicates that the migration transaction
+committed; a failed transaction records neither the schema changes nor the migration.
+The ledger is introduced by migration 003 and does not retroactively assert that
+migrations 001 or 002 were recorded there. Do not apply migration 003 to a shared,
+default, or production database without explicit approval.
