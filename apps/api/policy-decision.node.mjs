@@ -72,6 +72,26 @@ test('rejects duplicate or empty scopes', () => {
   }))
 })
 
+test('rejects malformed, empty, whitespace, and oversized scope entries', () => {
+  for (const requestedScopes of [
+    [''],
+    [' '],
+    ['contents:read', 'bad scope'],
+    ['contents:read', 'bad/scope'],
+    ['x'.repeat(129)],
+    ['contents:read', 'contents:read']
+  ]) {
+    assert.throws(() => validatePolicyEvaluationInput({
+      requestId: 'req-invalid-scope',
+      projectId: 'project-1',
+      resourceType: 'repository',
+      resourceId: 'repo-1',
+      action: 'repository.read',
+      requestedScopes
+    }))
+  }
+})
+
 test('allows only an active grant with every requested scope', () => {
   const decision = evaluateResourceGrant({
     request,
