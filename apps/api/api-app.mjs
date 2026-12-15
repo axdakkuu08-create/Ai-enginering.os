@@ -111,7 +111,7 @@ export function createApiServer({ verifier, sql, allowedOrigins }) {
           });
           return send(response, 200, { policyDecision: decision }, origin);
         }
-        const auditMatch = url.pathname.match(/^\\/v1\\/audit\\/([A-Za-z0-9._:-]{1,128})$/);
+        const auditMatch = url.pathname.match(/^\/v1\/audit\/([A-Za-z0-9._:-]{1,128})$/);
         if (request.method === "GET" && auditMatch) {
           if (!identity.permissions.includes("audit:read")) throw Object.assign(new Error("Insufficient permission"), { status: 403 });
           const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
