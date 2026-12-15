@@ -90,7 +90,7 @@ export function createApiServer({ verifier, sql, allowedOrigins }) {
         const identity = await authenticate(request);
         if (request.method === "GET" && url.pathname === "/v1/me") return send(response, 200, { subject: identity.subjectId, permissions: identity.permissions }, origin);
         if (request.method === "POST" && url.pathname === "/v1/policy/evaluate") {
-          if (!/^application\\/json(?:\\s*;|$)/i.test(String(request.headers["content-type"] || ""))) return send(response, 415, { error: "Content-Type must be application/json" }, origin);
+          if (!/^application\/json(?:\s*;|$)/i.test(String(request.headers["content-type"] || ""))) return send(response, 415, { error: "Content-Type must be application/json" }, origin);
           const body = await readBody(request);
           let policyRequest;
           try { policyRequest = validatePolicyEvaluationInput(body); }
