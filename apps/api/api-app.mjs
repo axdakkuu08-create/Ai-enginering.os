@@ -121,7 +121,7 @@ export function createApiServer({ verifier, sql, allowedOrigins }) {
         const approvalMatch = url.pathname.match(/^\/v1\/approvals\/([A-Za-z0-9._:-]{1,128})\/decision$/);
         if (request.method === "POST" && approvalMatch) {
           if (!identity.permissions.includes("approval:write")) throw Object.assign(new Error("Insufficient permission"), { status: 403 });
-          if (!/^application\\/json(?:\\s*;|$)/i.test(String(request.headers["content-type"] || ""))) {
+          if (!/^application\/json(?:\s*;|$)/i.test(String(request.headers["content-type"] || ""))) {
             return send(response, 415, { error: "Content-Type must be application/json" }, origin);
           }
           const body = await readBody(request);
