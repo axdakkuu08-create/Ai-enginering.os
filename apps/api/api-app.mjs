@@ -118,7 +118,7 @@ export function createApiServer({ verifier, sql, allowedOrigins }) {
           const rows = await sql.unsafe("SELECT sequence, event_id, previous_hash, event_hash, event_json FROM app.aios_audit_events WHERE stream_id = $1 ORDER BY sequence DESC LIMIT $2", [auditMatch[1], limit]);
           return send(response, 200, { events: rows }, origin);
         }
-        const approvalMatch = url.pathname.match(/^\\/v1\\/approvals\\/([A-Za-z0-9._:-]{1,128})\\/decision$/);
+        const approvalMatch = url.pathname.match(/^\/v1\/approvals\/([A-Za-z0-9._:-]{1,128})\/decision$/);
         if (request.method === "POST" && approvalMatch) {
           if (!identity.permissions.includes("approval:write")) throw Object.assign(new Error("Insufficient permission"), { status: 403 });
           if (!/^application\\/json(?:\\s*;|$)/i.test(String(request.headers["content-type"] || ""))) {
