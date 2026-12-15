@@ -51,7 +51,7 @@ function createFakeSql({ failAuditInsert = false } = {}) {
             grant.action === action && grant.status === "ACTIVE" &&
             scopes.every((scope) => grant.scopes.includes(scope)) &&
             (!grant.expires_at || Date.parse(grant.expires_at) > Date.now())
-          ).map(({ subject_id, project_id, resource_type, resource_id, action: ignoredAction, ...grant }) => grant);
+          ).map((grant) => ({ ...grant }));
         }
         if (query.includes("UPDATE app.aios_audit_heads")) {
           state.head = { sequence: params[1], last_hash: params[2] };
