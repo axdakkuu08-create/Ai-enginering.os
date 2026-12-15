@@ -118,6 +118,32 @@ export function createApiServer({ verifier, sql, allowedOrigins }) {
           const rows = await sql.unsafe("SELECT sequence, event_id, previous_hash, event_hash, event_json FROM app.aios_audit_events WHERE stream_id = $1 ORDER BY sequence DESC LIMIT $2", [auditMatch[1], limit]);
           return send(response, 200, { events: rows }, origin);
         }
+        const approvalMatch = url.pathname.match(/^\\/v1\\/approvals\\/([A-Za-z0-9._:-]{1,128})\\/decision$/);
+        if (request.method === "POST" && approvalMatch) {
+          if (!identity.permissions.includes("approval:write")) throw Object.assign(new Error("Insufficient permission"), { status: 403 });
+          if (!/^application\\/json(?:\\s*;|$)/i.test(String(request.headers["content-type"] || ""))) {
+            return send(response, 415, { error: "Content-Type must be application/json" }, origin);
+          }
+          const body = await readBody(request);
+          if (!body || typeof body !== "object" || Array.isArray(body) || !["APPROVED", "DENIED"].includes(body.status) || typeof body.proposalDigest !== "string" || typeof body.baseRevision !== "string") {
+            return send(response, 400, { error: "Invalid approval decision payload" }, origin);
+          }
+          const result = await sql.begin(async (tx) => {
+            const gates = await tx.unsafe("SELECT gate_id, task_id, requested_by, status, proposal_digest, base_revision FROM app.aios_approval_gates WHERE gate_id = $1 FOR UPDATE", [approvalMatch[1]]);
+            const gate = gates[0];
+            if (!gate) throw Object.assign(new Error("Approval gate not found"), { status: 404 });
+            if (gate.requested_by === identity.subjectId) throw Object.assign(new Error("Self-approval is forbidden"), { status: 403 });
+            if (gate.status !== "PENDING" || gate.proposal_digest !== body.proposalDigest || gate.base_revision !== body.baseRevision) {
+              throw Object.assign(new Error("Approval is stale or already decided"), { status: 409 });
+            }
+            const decidedAt = new Date();
+            const expiresAt = new Date(decidedAt.getTime() + 60 * 60 * 1000);
+            const updated = await tx.unsafe("UPDATE app.aios_approval_gates SET status = $2, authorized_by = $3, decided_at = $4, expires_at = $5, version = version + 1 WHERE gate_id = $1 AND status = 'PENDING' RETURNING gate_id, status, authorized_by, decided_at, expires_at, version", [gate.gate_id, body.status, identity.subjectId, decidedAt, expiresAt]);
+            await appendAudit(tx, "approvals", { type: "approval.decision", actor: identity.subjectId, gateId: gate.gate_id, taskId: gate.task_id, decision: body.status, proposalDigest: body.proposalDigest, baseRevision: body.baseRevision });
+            return updated[0];
+          });
+          return send(response, 200, { approval: result }, origin);
+        }
         return send(response, 404, { error: "Route not found" }, origin);
       }
       return send(response, 404, { error: "Route not found" });
