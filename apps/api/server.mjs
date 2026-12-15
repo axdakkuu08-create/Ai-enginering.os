@@ -1,5 +1,5 @@
 import postgres from "postgres";
-import { ClerkKeyDiscoveryError, ClerkTokenVerifier } from "./clerk-auth.mjs";
+import { ClerkTokenVerifier } from "./clerk-auth.mjs";
 import { createApiServer } from "./api-app.mjs";
 
 const required = ["CLERK_ISSUER", "CLERK_AUDIENCE", "ALLOWED_ORIGINS", "DATABASE_URL"];
